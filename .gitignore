@@ -1,0 +1,6 @@
+# Never commit a key. The scripts never write one here, but a copied
+# config.json or a pasted .env should not slip in either.
+*.json
+.env
+.env.*
+*.bak*
