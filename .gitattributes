@@ -1,3 +1,6 @@
 *.sh text eol=lf
 *.ps1 text eol=crlf
 *.md text eol=lf
+*.cmd text eol=crlf
+bin/bedrock text eol=lf
+.env.example text eol=lf

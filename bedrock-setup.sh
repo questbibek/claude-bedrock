@@ -15,7 +15,7 @@
 #
 #  After setup, open a new terminal and type:  bedrockhelp
 #
-#  On Windows use bedrock-setup.ps1 instead.
+#  On Windows use setup.ps1 instead (see README).
 #
 #  Why the key lives in settings.json here: apps opened from the macOS Dock
 #  (VS Code included) never read ~/.zshrc, so an exported variable would not
@@ -63,7 +63,7 @@ mask() { local k="$1"; [ -z "$k" ] && { echo "(none)"; return; }; [ ${#k} -lt 10
 
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*)
-    [ "${BEDROCK_SETUP_FORCE_POSIX:-}" = 1 ] || fail "on Windows run: powershell -ExecutionPolicy Bypass -File .\\bedrock-setup.ps1" ;;
+    [ "${BEDROCK_SETUP_FORCE_POSIX:-}" = 1 ] || fail "on Windows run in PowerShell: irm https://raw.githubusercontent.com/questbibek/claude-bedrock/main/setup.ps1 | iex" ;;
 esac
 command -v curl >/dev/null || fail "curl is required"
 PY=""

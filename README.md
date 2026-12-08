@@ -1,105 +1,144 @@
 # Claude Code on Amazon Bedrock
 
-Points Claude Code (the CLI and the VS Code extension) at Amazon Bedrock using a
-**Bedrock API key**, and installs small helper commands so you can switch back
-to your Claude subscription, rotate the key, change region or pick models at
-any time. Run the setup once per machine.
+Points Claude Code (the CLI and the VS Code extension) at Amazon Bedrock with a
+**Bedrock API key**, and gives you one `bedrock` command to switch back to your
+Claude subscription, rotate the key, change region or pick models at any time.
 
-## Setup
+## ⚡ Setup: one line (Windows)
 
-**Windows (PowerShell):**
+Open **PowerShell** and paste:
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\bedrock-setup.ps1
+irm https://raw.githubusercontent.com/questbibek/claude-bedrock/main/setup.ps1 | iex
 ```
 
-**macOS / Linux / WSL:**
-```bash
-bash bedrock-setup.sh
-```
+It walks you through everything in the terminal:
 
-The script will:
+1. Installs **Git** if it is missing
+2. Puts this repo in `%USERPROFILE%\claude-bedrock` (or updates it if it is already there)
+3. **API key**: copy your key, then just press **Enter**. It is read from the clipboard and
+   never shown. Pasting it at the prompt works too.
+4. **Region**: the one your key was created in. Press Enter to keep the current one.
+5. Checks the key against Bedrock. If Bedrock says no, you can re-enter the key or try
+   another region. A key Bedrock rejects is never saved.
+6. **Models**: pins the newest Opus, Sonnet and Haiku your account can call, or lets you choose
+7. Saves your settings to `%USERPROFILE%\claude-bedrock\.env` and applies them
+8. Makes one tiny test call, and puts the `bedrock` command on your PATH
 
-1. Ask for your Bedrock API key (hidden input; press Enter to keep a stored one)
-2. Ask for your region: the one your key was created in
-3. Check the key against Bedrock and list the Claude models your account can call
-4. Pin the newest Opus, Sonnet and Haiku it finds (or let you choose)
-5. Merge everything into `~/.claude/settings.json` (backed up first; nothing else is touched)
-6. Make one tiny test call to prove it works
-7. Install the `bedrock*` helper commands into your shell profile
-
-Then **fully quit VS Code and reopen it** (a window reload is not enough), and run
+Then **fully quit VS Code and reopen it** (a window reload is not enough) and run
 `/status` in Claude Code. The provider should read `Amazon Bedrock`.
 
-A key that Bedrock rejects is never saved, so a typo can't replace a working key.
+**Re-running it is safe.** It keeps everything you set and only asks you to confirm or change it.
 
-## Helper commands
+**One-shot** (no questions; uses what `.env` already holds):
 
-Open a **new** terminal after setup, then type `bedrockhelp`.
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/questbibek/claude-bedrock/main/setup.ps1))) -Yes
+```
+
+> Prefer to look first? Download it, read it, then run it:
+> ```powershell
+> curl.exe -L -o setup.ps1 https://raw.githubusercontent.com/questbibek/claude-bedrock/main/setup.ps1
+> powershell -ExecutionPolicy Bypass -File .\setup.ps1
+> ```
+
+## The `bedrock` command
+
+Open a **new** terminal after setup (PowerShell, cmd or Git Bash) and type `bedrock` for the menu:
+
+```
+=== Claude Code on Amazon Bedrock ===
+     Now: Amazon Bedrock (ap-southeast-1)
+
+  1) Switch to my Claude subscription
+  2) Status
+  3) Change API key
+  4) Change region
+  5) Choose models
+  6) Test call
+  7) Edit .env in Notepad
+  8) Run the full setup again
+  9) Update this tool
+  0) Quit
+```
+
+Or call a command directly:
 
 | Command | What it does |
 |---|---|
-| `bedrockhelp` | List these commands |
-| `bedrockstatus` | Which provider is active, plus region, pinned models, key (masked) and default model |
-| `bedrockoff` | Switch back to your **Claude subscription**. Bedrock settings are set aside, not deleted |
-| `bedrockon` | Switch back to Bedrock with the settings you had before |
-| `bedrockkey` | Replace the API key (it is checked before it is saved) |
-| `bedrockregion <region>` | Change region, e.g. `bedrockregion us-east-1` |
-| `bedrockmodels` | List the Claude models your key can call (`*` = pinned) |
-| `bedrockpin` | Re-pin the newest Opus / Sonnet / Haiku |
-| `bedrockpin pick` | Choose each pin from a menu |
-| `bedrockpin sonnet <id>` | Pin one family to a specific model, e.g. `global.anthropic.claude-sonnet-4-6` |
-| `bedrockpin sonnet none` | Remove one pin (Claude Code falls back to its own default) |
-| `bedrockuse <id\|opus\|sonnet\|haiku>` | Set the model new sessions start with, e.g. `bedrockuse global.anthropic.claude-fable-5-2` |
-| `bedrockuse default` | Clear it again |
-| `bedrocktest [family\|id]` | Send one tiny test request |
-| `bedrocksetup` | Rerun the full setup |
-| `bedrockuninstall` | Remove the Bedrock settings, the helpers and `~/.claude-bedrock` |
+| `bedrock` | The menu |
+| `bedrock setup` | Walk through key, region and models again (keeps what you set) |
+| `bedrock status` | Which provider Claude Code uses, plus region, models and key (masked) |
+| `bedrock on` | Use Amazon Bedrock |
+| `bedrock off` | Back to your **Claude subscription**. Your Bedrock settings stay in `.env` |
+| `bedrock key` | Replace the API key (checked against Bedrock before it is saved) |
+| `bedrock region <region>` | Change region and re-pin the models there, e.g. `bedrock region us-east-1` |
+| `bedrock models` | List the Claude models your key can call (`*` = pinned) |
+| `bedrock pin` | Re-pin the newest Opus / Sonnet / Haiku |
+| `bedrock pin pick` | Choose each pin from a list |
+| `bedrock pin sonnet <id>` | Pin one family to a specific model, e.g. `global.anthropic.claude-sonnet-4-6` |
+| `bedrock pin sonnet none` | Remove one pin (Claude Code falls back to its own default) |
+| `bedrock use <id\|opus\|sonnet\|haiku>` | The model new sessions start on, e.g. `bedrock use global.anthropic.claude-fable-5-2` |
+| `bedrock use default` | Clear it again |
+| `bedrock test [family\|id]` | Send one tiny test request |
+| `bedrock edit` | Open `.env` in Notepad, then apply it |
+| `bedrock apply` | Apply `.env` after editing it by hand |
+| `bedrock update` | Get the latest version (`git pull`) |
+| `bedrock uninstall` | Remove the Bedrock settings, the command and (if you say so) the key |
 
-After any change, start a new Claude Code session (VS Code: **Ctrl/Cmd+Shift+P →
-Developer: Reload Window**). After `bedrockon` / `bedrockoff` a full VS Code restart
-is the safest option.
+Add `-Yes` to any command to skip its questions.
 
-`pin` and `use` also work while Bedrock is off. The change is saved and applied on
-the next `bedrockon`.
+After any change, start a new Claude Code session (VS Code: **Ctrl+Shift+P →
+Developer: Reload Window**). After `bedrock on` / `bedrock off` or a new key, fully
+restart VS Code.
 
 ### Switching back to your Claude subscription
 
 ```
-bedrockoff
+bedrock off
 ```
 
-Then restart VS Code. If Claude Code asks you to sign in, run `/login` and pick
-your Claude account. `bedrockon` brings Bedrock back with the same key, region and
-pins.
+Then restart VS Code. If Claude Code asks you to sign in, run `/login` and pick your
+Claude account. `bedrock on` brings Bedrock back with the same key, region and models.
 
-### Without the helpers
+## Your settings: `%USERPROFILE%\claude-bedrock\.env`
 
-They are thin wrappers. You can call the script directly:
+Setup writes it for you. You can also edit it (`bedrock edit`, or any editor followed by
+`bedrock apply`):
 
-```powershell
-.\bedrock-setup.ps1 status            # Windows; any command from the table, minus "bedrock"
-.\bedrock-setup.ps1 pin sonnet global.anthropic.claude-sonnet-4-6
+```dotenv
+# 1 = Claude Code uses Amazon Bedrock, 0 = your Claude subscription
+CLAUDE_CODE_USE_BEDROCK=1
+
+# Bedrock API key: AWS console > Amazon Bedrock > API keys
+AWS_BEARER_TOKEN_BEDROCK=ABSK...
+
+# The region the key was created in (keys are region-scoped)
+AWS_REGION=ap-southeast-1
+
+# Models behind /model opus, sonnet and haiku (empty = Claude Code's default)
+ANTHROPIC_DEFAULT_OPUS_MODEL=global.anthropic.claude-opus-...
+ANTHROPIC_DEFAULT_SONNET_MODEL=global.anthropic.claude-sonnet-...
+ANTHROPIC_DEFAULT_HAIKU_MODEL=global.anthropic.claude-haiku-...
+
+# Model new sessions start on (empty = the pinned Opus)
+ANTHROPIC_MODEL=
 ```
-```bash
-bash bedrock-setup.sh off             # macOS / Linux
-```
 
-### Git Bash on Windows
+### What goes where
 
-The Windows setup also adds the helpers to `~/.bashrc`, so they work in Git Bash
-too (they call the PowerShell script). Run `bedrocksetup` from PowerShell, since
-it is interactive.
-
-## Setup options
-
-| PowerShell | Bash | What it does |
+| What | Where | Why |
 |---|---|---|
-| `-Region ap-southeast-1` | `--region ap-southeast-1` | Skip the region prompt |
-| `-FromConfig path\config.json` | `--from-config path/config.json` | Read the key from a JSON file (`apiKey` field) instead of pasting it |
-| `-KeyOnly` | `--key-only` | Replace the key only (same as `bedrockkey`) |
-| `-NoTest` | `--no-test` | Skip the test call |
-| `-NoHelpers` | `--no-helpers` | Don't install the helper commands |
-| `-NonInteractive` | `--non-interactive` | No prompts (use with `-FromConfig`) |
+| Everything you set | `%USERPROFILE%\claude-bedrock\.env` | One file to read, edit and keep. Git ignores it. |
+| The key | Windows user variable `AWS_BEARER_TOKEN_BEDROCK` | Every app you launch sees it, VS Code included |
+| On/off, region, models | `env` block of `~/.claude/settings.json` | Reaches Claude Code only. As user variables, `AWS_REGION` would also change the AWS CLI's region. Backed up before each change (newest 5 kept); nothing else in the file is touched |
+| The `bedrock` command | `%USERPROFILE%\claude-bedrock\bin`, on your user PATH | Works in PowerShell, cmd and Git Bash; no profile scripts |
+
+**Never commit the key.** Keep it in `.env` in your profile folder, never in a project's
+`.claude/settings.json`, which gets committed with the repo.
+
+Coming from the older `bedrock-setup.ps1`? Just run the one-liner. It reads your old
+settings into `.env` and removes the old `bedrock*` helpers from your profiles.
 
 ## Getting a key
 
@@ -119,46 +158,43 @@ bedrock:ListInferenceProfiles
 bedrock:GetInferenceProfile
 ```
 
-## What goes where
-
-| OS | Key | Why |
-|---|---|---|
-| Windows | User environment variable `AWS_BEARER_TOKEN_BEDROCK` | Seen by every app you launch, VS Code included. Not in any file. |
-| macOS / Linux | `env` block of `~/.claude/settings.json`, `chmod 600` | Apps opened from the macOS Dock never read `~/.zshrc`, so an exported variable would not reach VS Code. |
-
-- `~/.claude/settings.json`: the Bedrock settings while Bedrock is on (backups next to it, newest 5 kept)
-- `~/.claude-bedrock/state.json`: the set-aside Bedrock settings while it is off (on macOS/Linux this includes the key; the file is `chmod 600`)
-- `~/.claude-bedrock/bedrock.ps1` / `bedrock.sh`: the copy the helpers run
-- Shell profile: one block between `# >>> claude-bedrock >>>` and `# <<< claude-bedrock <<<`.
-  - Windows: `Documents\PowerShell\profile.ps1`, `Documents\WindowsPowerShell\profile.ps1` and `~/.bashrc`.
-  - macOS/Linux: `~/.zshrc` and/or `~/.bashrc`.
-
-**Never commit the key.** Keep it in `~/.claude/settings.json` (your home folder),
-never in a project's `.claude/settings.json`, which gets committed with the repo.
-
 ## Troubleshooting
 
-**`The provided model identifier is invalid`**: your settings have a bare
-`"model": "claude-..."` line. Claude Code turns it into the wrong regional
-profile, such as `us.anthropic.claude-opus-5`, which your account doesn't have.
-Run `/model default` in Claude Code, or `bedrockuse default`.
+**`no key entered` / the key won't paste**: copy the key, then press Enter at the
+prompt with nothing typed. Setup reads it from the clipboard.
 
-**`/status` doesn't show the provider you expect**: VS Code wasn't fully
-restarted. Quit every window (Cmd+Q on macOS) and reopen it. Run `bedrockstatus`
-to see what the settings say. If it warns that `CLAUDE_CODE_USE_BEDROCK` is set in
-your environment, remove that variable, because it overrides the settings file.
+**`The provided model identifier is invalid`**: run `bedrock status`. If a start model
+or a `"model"` line is set to something your region doesn't have, run `bedrock use default`
+(or `/model default` in Claude Code).
 
-**`bedrockhelp` is not found**: open a new terminal. On Windows, if PowerShell
-refuses to load profiles, run
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+**`/status` doesn't show the provider you expect**: VS Code wasn't fully restarted.
+Quit every window and reopen it. `bedrock status` shows what the settings say and warns
+if anything is out of step (fix: `bedrock apply`).
 
-**`403` from the script**: wrong region for the key, an expired key, or missing
-permissions (see above).
+**`bedrock` is not found**: open a new terminal. PATH changes only reach terminals
+opened after setup.
+
+**`403` during setup**: wrong region for the key, an expired key, or missing
+permissions (see above). Setup lets you re-enter the key or pick another region.
 
 **Only old Claude 3.x models found**: this happens in regions such as
 `ap-southeast-1`, where the regional `apac.*` profiles carry only old models.
-The current ones are on `global.*`. The script prefers `global.*` when it
-exists and sets `ANTHROPIC_BEDROCK_REGION_PREFIX=global` for you.
+The current ones are on `global.*`. Setup prefers `global.*` when it exists and sets
+`ANTHROPIC_BEDROCK_REGION_PREFIX=global` for you.
+
+## macOS / Linux / WSL
+
+```bash
+git clone https://github.com/questbibek/claude-bedrock.git && cd claude-bedrock
+bash bedrock-setup.sh
+```
+
+This keeps the earlier flow: the key goes in the `env` block of `~/.claude/settings.json`
+(`chmod 600`), because apps opened from the macOS Dock never read `~/.zshrc`. After setup,
+open a new terminal and type `bedrockhelp`. Its commands are named `bedrockon`,
+`bedrockoff`, `bedrockkey`, `bedrockregion`, `bedrockmodels`, `bedrockpin`, `bedrockuse`,
+`bedrocktest`, `bedrocksetup` and `bedrockuninstall`. Options: `--region`,
+`--from-config path/config.json`, `--no-test`, `--no-helpers`, `--non-interactive`.
 
 ## Limits on Bedrock
 

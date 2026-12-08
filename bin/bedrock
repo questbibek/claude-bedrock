@@ -1,0 +1,8 @@
+#!/bin/sh
+# Git Bash: runs bedrock.ps1. In a plain mintty window stdin is a pipe, not a
+# console, so winpty gives the menu and prompts a real console there.
+script="$(cygpath -w "$(dirname "$0")/../bedrock.ps1")"
+if [ ! -t 0 ] && [ "$TERM_PROGRAM" = mintty ] && command -v winpty >/dev/null 2>&1; then
+  exec winpty powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$script" "$@"
+fi
+exec powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$script" "$@"
