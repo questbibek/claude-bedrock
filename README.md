@@ -67,6 +67,7 @@ Or call a command directly:
 | Command | What it does |
 |---|---|
 | `bedrock` | The menu |
+| `bedrock help` | List every command with a one-line description |
 | `bedrock setup` | Walk through key, region and models again (keeps what you set) |
 | `bedrock status` | Which provider Claude Code uses, plus region, models and key (masked) |
 | `bedrock on` | Use Amazon Bedrock |
@@ -92,14 +93,83 @@ After any change, start a new Claude Code session (VS Code: **Ctrl+Shift+P →
 Developer: Reload Window**). After `bedrock on` / `bedrock off` or a new key, fully
 restart VS Code.
 
-### Switching back to your Claude subscription
+### Switching away from Bedrock
+
+Claude Code can run on one of three providers. It picks them in this order:
+
+1. **Amazon Bedrock**, when `CLAUDE_CODE_USE_BEDROCK=1` (what `bedrock on` sets)
+2. **Anthropic API key**, when an `ANTHROPIC_API_KEY` variable is set
+3. **Claude subscription** (Pro / Max / Team), the account you signed in to with `/login`
+
+So switching away from Bedrock always starts with turning it off.
+
+#### Step 1: turn Bedrock off
 
 ```
 bedrock off
 ```
 
-Then restart VS Code. If Claude Code asks you to sign in, run `/login` and pick your
-Claude account. `bedrock on` brings Bedrock back with the same key, region and models.
+(or `bedrock` → **1) Switch to my Claude subscription**)
+
+This sets `CLAUDE_CODE_USE_BEDROCK=0` in `.env` and removes the Bedrock region and model
+settings from `~/.claude/settings.json`. Nothing is deleted: your key, region and models
+stay in `.env`.
+
+Then **fully quit VS Code and reopen it**. A window reload is not enough.
+
+#### Step 2a: use your Claude subscription
+
+In Claude Code, run `/login` and choose your **Claude account** (claude.ai). Usage counts
+against your plan.
+
+#### Step 2b: or use an Anthropic API key (pay as you go)
+
+Create a key at [console.anthropic.com](https://console.anthropic.com) → **API keys**. Then
+do one of the following:
+
+- **Sign in**: run `/login` in Claude Code and choose **Anthropic Console**. Nothing to set by hand.
+- **Set the key as a variable**: in PowerShell run
+  ```powershell
+  [Environment]::SetEnvironmentVariable('ANTHROPIC_API_KEY', 'sk-ant-...', 'User')
+  ```
+  then fully restart VS Code so it picks up the variable.
+
+> An `ANTHROPIC_API_KEY` variable **takes priority over your subscription login**. To go
+> back to the subscription later, remove it:
+> ```powershell
+> [Environment]::SetEnvironmentVariable('ANTHROPIC_API_KEY', $null, 'User')
+> ```
+> and restart VS Code. This tool never sets or removes `ANTHROPIC_API_KEY`.
+
+#### Step 3: check
+
+```
+bedrock status
+```
+
+The first line shows which provider Claude Code will use: `Amazon Bedrock`,
+`Anthropic API key (ANTHROPIC_API_KEY)` or `Claude subscription (your /login account)`.
+In Claude Code, `/status` should show the same.
+
+#### Going back to Bedrock
+
+```
+bedrock on
+```
+
+Then fully restart VS Code. Your saved key, region and models are used again; there is
+nothing to re-enter. Bedrock takes priority over an API key or a subscription login, so
+you don't need to undo those.
+
+#### Removing Bedrock for good
+
+```
+bedrock uninstall
+```
+
+This removes the Bedrock settings from `~/.claude/settings.json`, takes the `bedrock`
+command off your PATH and, if you say yes, deletes the key variable and `.env`. To remove
+the tool itself, close the terminal and delete `%USERPROFILE%\claude-bedrock`.
 
 ## Your settings: `%USERPROFILE%\claude-bedrock\.env`
 
